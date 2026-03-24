@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handout: GitHub voor PHP-projecten</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px; line-height: 1.7; background: #f4f6f9; color: #2c3e50; }
+        header { background: linear-gradient(135deg, #1a1a2e, #24292e, #2d8a4e); color: #fff; padding: 3rem 2rem 2.5rem; text-align: center; }
+        .header-icon { font-size: 3.5rem; margin-bottom: 0.75rem; display: block; }
+        header h1 { font-size: 2.1rem; letter-spacing: 0.4px; margin-bottom: 0.4rem; }
+        header p { opacity: 0.85; font-size: 1rem; max-width: 600px; margin: 0 auto; }
+        .stappen-balk { background: #fff; border-bottom: 1px solid #e0e6ed; padding: 1rem 1.5rem; display: flex; justify-content: center; gap: 0; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
+        .stap-link { text-decoration: none; color: #555; font-size: 0.82rem; font-weight: 600; padding: 0.45rem 1rem; border-radius: 20px; transition: background 0.2s, color 0.2s; display: flex; align-items: center; gap: 0.4rem; }
+        .stap-link:hover { background: #eaf1fb; color: #2471a3; }
+        .stap-link .nr { background: #3498db; color: #fff; border-radius: 50%; width: 1.3rem; height: 1.3rem; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; }
+        main { max-width: 900px; margin: 2.5rem auto; padding: 0 1.5rem 5rem; display: flex; flex-direction: column; gap: 2.5rem; }
+        section { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 2rem 2.2rem; scroll-margin-top: 70px; }
+        .section-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.4rem; }
+        .stap-nummer { background: linear-gradient(135deg, #2471a3, #3498db); color: #fff; border-radius: 50%; width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; flex-shrink: 0; margin-top: 0.1rem; }
+        section h2 { font-size: 1.35rem; color: #1a1a2e; margin-bottom: 0; }
+        section h2 small { display: block; font-size: 0.82rem; color: #7f8c8d; font-weight: 400; margin-top: 0.15rem; }
+        section h3 { font-size: 1.05rem; color: #2c3e50; margin: 1.6rem 0 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid #eee; }
+        p { margin-bottom: 0.8rem; }
+        p:last-child { margin-bottom: 0; }
+        .badge { display: inline-block; background: #3498db; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 0.2rem 0.65rem; border-radius: 20px; margin-bottom: 1rem; }
+        .badge.groen  { background: #27ae60; }
+        .badge.oranje { background: #e67e22; }
+        .badge.paars  { background: #8e44ad; }
+        .badge.grijs  { background: #7f8c8d; }
+        .stappen { list-style: none; padding: 0; margin: 0.6rem 0; counter-reset: stap-teller; }
+        .stappen li { counter-increment: stap-teller; display: flex; gap: 0.9rem; padding: 0.7rem 0; border-bottom: 1px solid #f0f0f0; align-items: flex-start; }
+        .stappen li:last-child { border-bottom: none; }
+        .stappen li::before { content: counter(stap-teller); background: #eaf1fb; color: #2471a3; border-radius: 50%; width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 0.1rem; }
+        pre { background: #1e2a38; color: #abb2bf; border-radius: 8px; padding: 1.2rem 1.5rem; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.87rem; line-height: 1.65; margin: 0.8rem 0; border-left: 4px solid #2d8a4e; }
+        pre .comment { color: #7f848e; font-style: italic; }
+        pre .cmd { color: #61afef; }
+        pre .arg { color: #98c379; }
+        code { background: #eaf1fb; color: #2471a3; border-radius: 4px; padding: 0.1em 0.4em; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.9em; }
+        pre code { background: none; color: inherit; padding: 0; }
+        .tip, .letop, .info { border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; display: flex; gap: 0.8rem; align-items: flex-start; }
+        .tip   { background: #f0fff4; border-left: 4px solid #27ae60; }
+        .letop { background: #fff8f0; border-left: 4px solid #e67e22; }
+        .info  { background: #eaf4fb; border-left: 4px solid #3498db; }
+        .tip-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.05rem; }
+        .tip   .tip-icon::before { content: "💡"; }
+        .letop .tip-icon::before { content: "⚠️"; }
+        .info  .tip-icon::before { content: "ℹ️"; }
+        .tree { background: #1e2a38; color: #abb2bf; border-radius: 8px; padding: 1.2rem 1.5rem; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.87rem; line-height: 1.8; border-left: 4px solid #e5c07b; }
+        .tree .dir  { color: #61afef; font-weight: 600; }
+        .tree .file { color: #abb2bf; }
+        .tree .note { color: #7f848e; font-style: italic; }
+        .checklist { list-style: none; padding: 0; margin: 0.5rem 0; }
+        .checklist li { padding: 0.45rem 0; display: flex; align-items: center; gap: 0.7rem; font-size: 0.95rem; border-bottom: 1px solid #f5f5f5; }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist li::before { content: "☐"; font-size: 1.1rem; color: #3498db; flex-shrink: 0; }
+        kbd { display: inline-block; background: #f4f4f4; border: 1px solid #ccc; border-radius: 4px; padding: 0.1em 0.5em; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.82em; box-shadow: 0 1px 2px rgba(0,0,0,0.12); color: #333; }
+        .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 0.8rem 0; }
+        @media (max-width: 620px) { .cols { grid-template-columns: 1fr; } .stappen-balk { gap: 0.3rem; } }
+        .col-card { background: #f8fafd; border-radius: 8px; padding: 1rem 1.2rem; border: 1px solid #e0e9f5; }
+        .col-card h4 { font-size: 0.95rem; color: #2471a3; margin-bottom: 0.5rem; }
+        .terminal { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 1.2rem 1.5rem; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.87rem; line-height: 1.7; margin: 0.8rem 0; }
+        .terminal .prompt { color: #4ec9b0; }
+        .terminal .out    { color: #ce9178; }
+        /* ── Mockup figuren ── */
+        figure.mockup { margin: 1.4rem 0; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.22); }
+        figure.mockup svg { display: block; width: 100%; }
+        figure.mockup figcaption { background: #f0f4f8; padding: 0.55rem 1rem; font-size: 0.8rem; color: #7f8c8d; text-align: center; font-style: italic; border-top: 1px solid #dde4ec; }
+        footer { text-align: center; padding: 2rem; color: #95a5a6; font-size: 0.85rem; border-top: 1px solid #e0e6ed; }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="header-icon">🐙</span>
+    <h1>GitHub voor PHP-projecten</h1>
+    <p>Van account aanmaken tot dagelijks werken met Git in Visual Studio Code</p>
+</header>
+
+<nav class="stappen-balk">
+    <a class="stap-link" href="#stap1"><span class="nr">1</span> GitHub account</a>
+    <a class="stap-link" href="#stap2"><span class="nr">2</span> Student Pack</a>
+    <a class="stap-link" href="#stap3"><span class="nr">3</span> Eerste repo</a>
+    <a class="stap-link" href="#stap4"><span class="nr">4</span> Klonen in VS Code</a>
+    <a class="stap-link" href="#stap5"><span class="nr">5</span> Werken met Git</a>
+    <a class="stap-link" href="#stap6"><span class="nr">6</span> Tips &amp; sneltoetsen</a>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 1 ══ -->
+<section id="stap1">
+    <div class="section-header">
+        <div class="stap-nummer">1</div>
+        <h2>GitHub-account aanmaken<small>Gratis account via github.com</small></h2>
+    </div>
+    <span class="badge">Account</span>
+    <p>GitHub is de meestgebruikte plek om code op te slaan en samen te werken aan projecten. Maak eerst een gratis account aan.</p>
+
+    <!-- SVG 1 — GitHub signup mockup -->
+    <figure class="mockup">
+      <svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mockup van de GitHub aanmeld-pagina">
+        <rect width="700" height="330" rx="10" fill="#0d1117"/>
+        <!-- title bar -->
+        <rect width="700" height="42" rx="10" fill="#24292e"/>
+        <rect y="32" width="700" height="10" fill="#24292e"/>
+        <circle cx="18" cy="21" r="6" fill="#ff5f57"/>
+        <circle cx="34" cy="21" r="6" fill="#febc2e"/>
+        <circle cx="50" cy="21" r="6" fill="#28c840"/>
+        <rect x="78" y="10" width="390" height="22" rx="11" fill="#3d3d4e"/>
+        <text x="273" y="25" text-anchor="middle" fill="#9aa5b1" font-size="11" font-family="'Segoe UI',Arial,sans-serif">github.com/signup</text>
+        <!-- form card -->
+        <rect x="190" y="54" width="320" height="268" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+        <!-- octocat simplified -->
+        <circle cx="350" cy="83" r="19" fill="#f0f6fc"/>
+        <ellipse cx="350" cy="85" rx="10" ry="8" fill="#24292e"/>
+        <circle cx="350" cy="77" r="7" fill="#24292e"/>
+        <polygon points="343,73 340,67 347,70" fill="#24292e"/>
+        <polygon points="357,73 360,67 353,70" fill="#24292e"/>
+        <circle cx="347" cy="77" r="1.5" fill="#f0f6fc"/>
+        <circle cx="353" cy="77" r="1.5" fill="#f0f6fc"/>
+        <!-- heading -->
+        <text x="350" y="118" text-anchor="middle" fill="#e6edf3" font-size="15" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Meld je aan bij GitHub</text>
+        <!-- email field (focused / blue border) -->
+        <text x="203" y="139" fill="#cdd9e5" font-size="10.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">E-mailadres</text>
+        <rect x="203" y="143" width="294" height="27" rx="5" fill="#0d1117" stroke="#2f81f7" stroke-width="1.5"/>
+        <text x="213" y="161" fill="#8b949e" font-size="11" font-family="'Segoe UI',Arial,sans-serif">naam@student.kw1c.nl</text>
+        <!-- username field -->
+        <text x="203" y="185" fill="#cdd9e5" font-size="10.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Gebruikersnaam</text>
+        <rect x="203" y="189" width="294" height="27" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+        <text x="213" y="207" fill="#4d5566" font-size="11" font-family="'Segoe UI',Arial,sans-serif">voornaam-achternaam</text>
+        <!-- password field -->
+        <text x="203" y="231" fill="#cdd9e5" font-size="10.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Wachtwoord</text>
+        <rect x="203" y="235" width="294" height="27" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+        <text x="213" y="253" fill="#4d5566" font-size="12" font-family="'Segoe UI',Arial,sans-serif">••••••••••••</text>
+        <!-- button -->
+        <rect x="203" y="273" width="294" height="32" rx="5" fill="#238636"/>
+        <text x="350" y="293" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Account aanmaken →</text>
+        <!-- footer link -->
+        <text x="350" y="316" text-anchor="middle" fill="#58a6ff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Al een account? Aanmelden</text>
+      </svg>
+      <figcaption>Gebruik je schoolmailadres bij de registratie — je hebt het later nodig voor het Student Pack</figcaption>
+    </figure>
+
+    <ol class="stappen">
+        <li>Ga naar <strong>github.com</strong> en klik op <strong>Sign up</strong>.</li>
+        <li>Vul je <strong>e-mailadres</strong> in — gebruik bij voorkeur je schoolmailadres (bijv. <code>naam@student.kw1c.nl</code>).</li>
+        <li>Kies een <strong>gebruikersnaam</strong>. Deze is publiek zichtbaar; kies iets professioneels, bijv. <code>voornaam-achternaam</code>.</li>
+        <li>Stel een <strong>sterk wachtwoord</strong> in.</li>
+        <li>Volg de verificatiestappen (puzzel, e-mailbevestiging).</li>
+        <li>Kies het <strong>Free</strong>-abonnement. Je hoeft niets te betalen.</li>
+    </ol>
+
+    <div class="tip">
+        <span class="tip-icon"></span>
+        <div>Gebruik je schoolmailadres — je hebt het straks nodig om het <strong>GitHub Student Developer Pack</strong> te activeren.</div>
+    </div>
+
+    <h3>Git installeren op je computer</h3>
+    <p>GitHub is de website; <strong>Git</strong> is het programma op jouw pc. Je hebt beide nodig.</p>
+    <ol class="stappen">
+        <li>Ga naar <strong>git-scm.com</strong> en download de installer voor Windows.</li>
+        <li>Voer de installer uit. De standaardinstellingen zijn prima — klik gewoon op <em>Next</em>.</li>
+        <li>Controleer de installatie: open een terminal en typ <code>git --version</code>.</li>
+        <li>Stel je naam en e-mail in (dit verschijnt bij elke commit):</li>
+    </ol>
+    <div class="terminal">
+<span class="prompt">$</span> git config --global user.name <span class="out">"Voornaam Achternaam"</span>
+<span class="prompt">$</span> git config --global user.email <span class="out">"naam@student.kw1c.nl"</span>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 2 ══ -->
+<section id="stap2">
+    <div class="section-header">
+        <div class="stap-nummer">2</div>
+        <h2>GitHub Student Developer Pack<small>Gratis Pro-voordelen met je schoolaccount</small></h2>
+    </div>
+    <span class="badge paars">Student Pack</span>
+    <p>Met het <strong>GitHub Student Developer Pack</strong> krijg je als student een heleboel gratis tools en diensten.</p>
+
+    <!-- SVG 2 — Student Pack mockup -->
+    <figure class="mockup">
+      <svg viewBox="0 0 700 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mockup van de GitHub Education Student Pack pagina">
+        <defs>
+          <linearGradient id="s2hero" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1a1a3e"/>
+            <stop offset="50%" stop-color="#0d1117"/>
+            <stop offset="100%" stop-color="#0a2a1a"/>
+          </linearGradient>
+        </defs>
+        <rect width="700" height="285" rx="10" fill="#0d1117"/>
+        <!-- title bar -->
+        <rect width="700" height="42" rx="10" fill="#24292e"/>
+        <rect y="32" width="700" height="10" fill="#24292e"/>
+        <circle cx="18" cy="21" r="6" fill="#ff5f57"/>
+        <circle cx="34" cy="21" r="6" fill="#febc2e"/>
+        <circle cx="50" cy="21" r="6" fill="#28c840"/>
+        <rect x="78" y="10" width="420" height="22" rx="11" fill="#3d3d4e"/>
+        <text x="288" y="25" text-anchor="middle" fill="#9aa5b1" font-size="11" font-family="'Segoe UI',Arial,sans-serif">education.github.com/pack</text>
+        <!-- hero banner -->
+        <rect x="0" y="42" width="700" height="88" fill="url(#s2hero)"/>
+        <text x="350" y="74" text-anchor="middle" fill="#e6edf3" font-size="17" font-weight="700" font-family="'Segoe UI',Arial,sans-serif">GitHub Student Developer Pack</text>
+        <text x="350" y="93" text-anchor="middle" fill="#8b949e" font-size="11.5" font-family="'Segoe UI',Arial,sans-serif">De beste tools voor ontwikkelaars — gratis voor studenten</text>
+        <rect x="270" y="103" width="160" height="22" rx="5" fill="#238636"/>
+        <text x="350" y="118" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Aanvragen →</text>
+        <!-- separator -->
+        <line x1="30" y1="142" x2="670" y2="142" stroke="#21262d" stroke-width="1"/>
+        <!-- 4 benefit cards -->
+        <!-- Card 1: Copilot -->
+        <rect x="28" y="150" width="152" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+        <circle cx="70" cy="183" r="17" fill="#1a1a3e"/>
+        <text x="70" y="188" text-anchor="middle" fill="#79c0ff" font-size="15" font-family="Arial,sans-serif">✦</text>
+        <text x="104" y="178" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">GitHub</text>
+        <text x="104" y="192" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Copilot</text>
+        <text x="40" y="218" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">AI-assistent voor</text>
+        <text x="40" y="231" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">jouw code — gratis</text>
+        <rect x="40" y="244" width="126" height="14" rx="3" fill="#0d3d1a"/>
+        <text x="103" y="254.5" text-anchor="middle" fill="#3fb950" font-size="9.5" font-family="'Segoe UI',Arial,sans-serif">✓ Inbegrepen</text>
+        <!-- Card 2: JetBrains -->
+        <rect x="192" y="150" width="152" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+        <circle cx="234" cy="183" r="17" fill="#1a0a0a"/>
+        <text x="234" y="189" text-anchor="middle" fill="#e05252" font-size="16" font-family="Arial,sans-serif">◆</text>
+        <text x="268" y="178" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">JetBrains</text>
+        <text x="268" y="192" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">IDE's</text>
+        <text x="204" y="218" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">PHPStorm en alle</text>
+        <text x="204" y="231" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">IDE's — gratis</text>
+        <rect x="204" y="244" width="126" height="14" rx="3" fill="#0d3d1a"/>
+        <text x="267" y="254.5" text-anchor="middle" fill="#3fb950" font-size="9.5" font-family="'Segoe UI',Arial,sans-serif">✓ Inbegrepen</text>
+        <!-- Card 3: Namecheap -->
+        <rect x="356" y="150" width="152" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+        <circle cx="398" cy="183" r="17" fill="#0a1f2e"/>
+        <text x="398" y="189" text-anchor="middle" fill="#58a6ff" font-size="14" font-family="Arial,sans-serif">🌐</text>
+        <text x="432" y="178" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Namecheap</text>
+        <text x="432" y="192" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Domein</text>
+        <text x="368" y="218" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">Gratis .me domein</text>
+        <text x="368" y="231" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">voor 1 jaar</text>
+        <rect x="368" y="244" width="126" height="14" rx="3" fill="#0d3d1a"/>
+        <text x="431" y="254.5" text-anchor="middle" fill="#3fb950" font-size="9.5" font-family="'Segoe UI',Arial,sans-serif">✓ Inbegrepen</text>
+        <!-- Card 4: GitHub Pro -->
+        <rect x="520" y="150" width="152" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+        <circle cx="562" cy="183" r="17" fill="#1f1a0a"/>
+        <text x="562" y="189" text-anchor="middle" fill="#e3b341" font-size="16" font-family="Arial,sans-serif">★</text>
+        <text x="596" y="178" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">GitHub</text>
+        <text x="596" y="192" fill="#e6edf3" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Pro</text>
+        <text x="532" y="218" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">Private repos +</text>
+        <text x="532" y="231" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">geavanceerde tools</text>
+        <rect x="532" y="244" width="126" height="14" rx="3" fill="#0d3d1a"/>
+        <text x="595" y="254.5" text-anchor="middle" fill="#3fb950" font-size="9.5" font-family="'Segoe UI',Arial,sans-serif">✓ Inbegrepen</text>
+      </svg>
+      <figcaption>education.github.com/pack — klik op "Sign up for Student Developer Pack" en kies de rol Student</figcaption>
+    </figure>
+
+    <h3>Student Pack aanvragen</h3>
+    <ol class="stappen">
+        <li>Ga naar <strong>education.github.com/pack</strong>.</li>
+        <li>Klik op <strong>Sign up for Student Developer Pack</strong>.</li>
+        <li>Kies <em>Student</em> als rol.</li>
+        <li>Voer je <strong>schoolmailadres</strong> in (bijv. <code>naam@student.kw1c.nl</code>).</li>
+        <li>Vul de naam van je school in: <strong>KW1C</strong> of <em>ROC Koning Willem I College</em>.</li>
+        <li>Voeg optioneel bewijs toe (foto van je schoolpas of inschrijvingsbewijs).</li>
+        <li>Dien de aanvraag in. Goedkeuring duurt meestal <strong>1–3 werkdagen</strong>.</li>
+    </ol>
+
+    <div class="info">
+        <span class="tip-icon"></span>
+        <div>Na goedkeuring staat <strong>GitHub Copilot</strong> gratis voor je klaar. Inschakelen via <em>github.com → Settings → Copilot</em>. Installeer daarna de Copilot-extensie in VS Code.</div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 3 ══ -->
+<section id="stap3">
+    <div class="section-header">
+        <div class="stap-nummer">3</div>
+        <h2>Je eerste repository aanmaken<small>Een nieuwe repo op GitHub.com</small></h2>
+    </div>
+    <span class="badge groen">Nieuwe repo</span>
+    <p>Een <strong>repository</strong> (kortweg "repo") is een map op GitHub waar al je projectbestanden én de volledige geschiedenis van wijzigingen worden bewaard.</p>
+
+    <!-- SVG 3 — New repository form mockup -->
+    <figure class="mockup">
+      <svg viewBox="0 0 700 395" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mockup van het GitHub nieuwe repository formulier">
+        <rect width="700" height="395" rx="10" fill="#0d1117"/>
+        <!-- title bar -->
+        <rect width="700" height="42" rx="10" fill="#24292e"/>
+        <rect y="32" width="700" height="10" fill="#24292e"/>
+        <circle cx="18" cy="21" r="6" fill="#ff5f57"/>
+        <circle cx="34" cy="21" r="6" fill="#febc2e"/>
+        <circle cx="50" cy="21" r="6" fill="#28c840"/>
+        <rect x="78" y="10" width="380" height="22" rx="11" fill="#3d3d4e"/>
+        <text x="268" y="25" text-anchor="middle" fill="#9aa5b1" font-size="11" font-family="'Segoe UI',Arial,sans-serif">github.com/new</text>
+        <!-- page heading -->
+        <text x="90" y="72" fill="#e6edf3" font-size="17" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Create a new repository</text>
+        <line x1="90" y1="82" x2="615" y2="82" stroke="#21262d" stroke-width="1"/>
+        <!-- owner / repo name labels -->
+        <text x="90" y="103" fill="#cdd9e5" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Owner</text>
+        <text x="330" y="103" fill="#cdd9e5" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Repository name</text>
+        <!-- owner dropdown -->
+        <rect x="90" y="108" width="200" height="27" rx="5" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+        <text x="100" y="126" fill="#e6edf3" font-size="11" font-family="'Segoe UI',Arial,sans-serif">jouwgebruikersnaam ▾</text>
+        <text x="298" y="122" fill="#8b949e" font-size="14" font-family="Arial,sans-serif">/</text>
+        <!-- repo name input (focused) -->
+        <rect x="312" y="108" width="305" height="27" rx="5" fill="#21262d" stroke="#2f81f7" stroke-width="1.5"/>
+        <text x="322" y="126" fill="#e6edf3" font-size="11" font-family="'Segoe UI',Arial,sans-serif">mijn-php-project</text>
+        <text x="600" y="127" fill="#3fb950" font-size="14" font-family="Arial,sans-serif">✓</text>
+        <!-- description -->
+        <text x="90" y="155" fill="#cdd9e5" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Description (optional)</text>
+        <rect x="90" y="160" width="525" height="27" rx="5" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+        <text x="100" y="178" fill="#4d5566" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Mijn eerste PHP project met XAMPP en Git</text>
+        <line x1="90" y1="202" x2="615" y2="202" stroke="#21262d" stroke-width="1"/>
+        <!-- Public radio (selected) -->
+        <circle cx="102" cy="223" r="8" fill="none" stroke="#2f81f7" stroke-width="2"/>
+        <circle cx="102" cy="223" r="4" fill="#2f81f7"/>
+        <text x="118" y="227" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Public</text>
+        <text x="118" y="244" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">Iedereen kan de repository zien. Jij bepaalt wie mag committen.</text>
+        <!-- Private radio -->
+        <circle cx="102" cy="264" r="8" fill="none" stroke="#30363d" stroke-width="2"/>
+        <text x="118" y="268" fill="#e6edf3" font-size="12" font-family="'Segoe UI',Arial,sans-serif">Private</text>
+        <text x="118" y="284" fill="#8b949e" font-size="10" font-family="'Segoe UI',Arial,sans-serif">Alleen jij (en uitgenodigde personen) kunnen de repository zien.</text>
+        <line x1="90" y1="298" x2="615" y2="298" stroke="#21262d" stroke-width="1"/>
+        <!-- README checkbox (checked) -->
+        <rect x="92" y="309" width="15" height="15" rx="3" fill="#2f81f7"/>
+        <text x="92.5" y="321" fill="#fff" font-size="10" font-weight="bold" font-family="Arial,sans-serif">✓</text>
+        <text x="114" y="321" fill="#e6edf3" font-size="11.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Add a README file</text>
+        <!-- gitignore checkbox (checked) -->
+        <rect x="92" y="330" width="15" height="15" rx="3" fill="#2f81f7"/>
+        <text x="92.5" y="342" fill="#fff" font-size="10" font-weight="bold" font-family="Arial,sans-serif">✓</text>
+        <text x="114" y="342" fill="#e6edf3" font-size="11.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Add .gitignore template:</text>
+        <rect x="292" y="328" width="68" height="20" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+        <text x="300" y="342" fill="#e6edf3" font-size="11" font-family="'Segoe UI',Arial,sans-serif">PHP ▾</text>
+        <!-- Create button -->
+        <rect x="90" y="360" width="185" height="30" rx="5" fill="#238636"/>
+        <text x="182" y="379.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Create repository</text>
+      </svg>
+      <figcaption>Kies een duidelijke naam (kleine letters, koppeltekens), vink README aan en kies de PHP .gitignore-template</figcaption>
+    </figure>
+
+    <ol class="stappen">
+        <li>Log in op <strong>github.com</strong> en klik rechtsboven op het <strong>+</strong>-icoon → <em>New repository</em>.</li>
+        <li>Geef je repo een naam, bijv. <code>mijn-php-project</code>. Gebruik kleine letters en koppeltekens, geen spaties.</li>
+        <li>Voeg een optionele beschrijving toe.</li>
+        <li>Kies <strong>Public</strong> of <strong>Private</strong>.</li>
+        <li>Vink <strong>Add a README file</strong> aan.</li>
+        <li>Kies bij <em>Add .gitignore</em> de template <strong>PHP</strong>.</li>
+        <li>Klik op <strong>Create repository</strong>.</li>
+    </ol>
+
+    <div class="tip">
+        <span class="tip-icon"></span>
+        <div>Het <code>.gitignore</code>-bestand zorgt ervoor dat bestanden zoals <code>vendor/</code> en <code>.env</code> <em>niet</em> naar GitHub worden gestuurd.</div>
+    </div>
+
+    <h3>Wat bevat een goede PHP-repo?</h3>
+    <div class="tree">
+<span class="dir">mijn-php-project/</span>
+├── <span class="file">README.md</span>        <span class="note"># Uitleg over je project</span>
+├── <span class="file">.gitignore</span>       <span class="note"># Bestanden die niet naar GitHub gaan</span>
+├── <span class="dir">src/</span>             <span class="note"># PHP-bronbestanden</span>
+│   ├── <span class="file">index.php</span>
+│   └── <span class="file">functies.php</span>
+└── <span class="dir">css/</span>
+    └── <span class="file">stijl.css</span>
+    </div>
+
+    <div class="letop">
+        <span class="tip-icon"></span>
+        <div>Zet <strong>nooit</strong> wachtwoorden of database-credentials in je repo. Gebruik een <code>.env</code>-bestand voor gevoelige gegevens.</div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 4 ══ -->
+<section id="stap4">
+    <div class="section-header">
+        <div class="stap-nummer">4</div>
+        <h2>Repository klonen in VS Code<small>Werkmap verbinden met XAMPP</small></h2>
+    </div>
+    <span class="badge oranje">Clone &amp; Setup</span>
+    <p><strong>Klonen</strong> betekent: een kopie van de GitHub-repo downloaden naar jouw computer zodat je er lokaal aan kunt werken.</p>
+
+    <!-- SVG 4 — VS Code Clone via Command Palette -->
+    <figure class="mockup">
+      <svg viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VS Code met het Command Palette open voor Git Clone">
+        <rect width="700" height="340" rx="10" fill="#1e1e1e"/>
+        <!-- title bar -->
+        <rect width="700" height="36" rx="10" fill="#3c3c3c"/>
+        <rect y="26" width="700" height="10" fill="#3c3c3c"/>
+        <circle cx="18" cy="18" r="6" fill="#ff5f57"/>
+        <circle cx="34" cy="18" r="6" fill="#febc2e"/>
+        <circle cx="50" cy="18" r="6" fill="#28c840"/>
+        <text x="350" y="23" text-anchor="middle" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Visual Studio Code</text>
+        <!-- activity bar -->
+        <rect x="0" y="36" width="48" height="280" fill="#333333"/>
+        <!-- explorer icon -->
+        <rect x="11" y="50" width="26" height="26" rx="3" fill="none" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="59" x2="31" y2="59" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="65" x2="31" y2="65" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="71" x2="25" y2="71" stroke="#858585" stroke-width="1.5"/>
+        <!-- source control (active) -->
+        <rect x="4" y="114" width="4" height="26" rx="2" fill="#007acc"/>
+        <text x="24" y="134" text-anchor="middle" fill="#cccccc" font-size="18" font-family="Arial,sans-serif">⎇</text>
+        <!-- extensions -->
+        <text x="24" y="172" text-anchor="middle" fill="#858585" font-size="16" font-family="Arial,sans-serif">⊞</text>
+        <!-- sidebar (empty) -->
+        <rect x="48" y="36" width="170" height="280" fill="#252526"/>
+        <text x="133" y="60" text-anchor="middle" fill="#bbbbbb" font-size="10" font-weight="600" letter-spacing="0.8" font-family="'Segoe UI',Arial,sans-serif">EXPLORER</text>
+        <text x="133" y="130" text-anchor="middle" fill="#6b6b6b" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Geen map geopend</text>
+        <rect x="78" y="144" width="110" height="24" rx="4" fill="#0e639c"/>
+        <text x="133" y="160" text-anchor="middle" fill="#fff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Map openen</text>
+        <!-- editor area -->
+        <rect x="218" y="36" width="482" height="280" fill="#1e1e1e"/>
+        <text x="459" y="180" text-anchor="middle" fill="#2d2d2d" font-size="13" font-family="'Segoe UI',Arial,sans-serif">Welkom bij Visual Studio Code</text>
+        <!-- dark overlay for palette -->
+        <rect x="218" y="36" width="482" height="280" fill="#000000" opacity="0.35"/>
+        <!-- Command Palette -->
+        <rect x="242" y="58" width="418" height="188" rx="6" fill="#2d2d2d" stroke="#454545" stroke-width="1"/>
+        <!-- input row -->
+        <rect x="250" y="66" width="402" height="32" rx="4" fill="#3c3c3c"/>
+        <text x="265" y="86.5" fill="#cccccc" font-size="13" font-family="'Cascadia Code','Consolas',monospace">&gt; Git: Clone</text>
+        <rect x="431" y="72" width="1.5" height="20" fill="#aeafad"/>
+        <line x1="250" y1="102" x2="660" y2="102" stroke="#454545" stroke-width="1"/>
+        <!-- result 1 (highlighted blue) -->
+        <rect x="250" y="102" width="402" height="36" fill="#094771"/>
+        <text x="265" y="124" fill="#ffffff" font-size="12.5" font-family="'Segoe UI',Arial,sans-serif">Git: Clone</text>
+        <text x="645" y="124" text-anchor="end" fill="#9d9d9d" font-size="10.5" font-family="'Segoe UI',Arial,sans-serif">Git</text>
+        <!-- result 2 -->
+        <text x="265" y="156" fill="#cccccc" font-size="12.5" font-family="'Segoe UI',Arial,sans-serif">Git: Clone (Recursive)</text>
+        <text x="645" y="156" text-anchor="end" fill="#9d9d9d" font-size="10.5" font-family="'Segoe UI',Arial,sans-serif">Git</text>
+        <!-- result 3 -->
+        <text x="265" y="188" fill="#cccccc" font-size="12.5" font-family="'Segoe UI',Arial,sans-serif">Git: Clone from GitHub</text>
+        <text x="645" y="188" text-anchor="end" fill="#9d9d9d" font-size="10.5" font-family="'Segoe UI',Arial,sans-serif">Git</text>
+        <!-- status bar -->
+        <rect x="0" y="316" width="700" height="24" fill="#007acc"/>
+        <text x="58" y="332" fill="#fff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">⎇ main</text>
+        <text x="645" y="332" text-anchor="end" fill="#fff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">UTF-8</text>
+      </svg>
+      <figcaption>Druk Ctrl+Shift+P, typ "Git: Clone" en selecteer de optie — VS Code vraagt vervolgens om de GitHub-URL</figcaption>
+    </figure>
+
+    <h3>Methode A — Klonen via VS Code (aanbevolen)</h3>
+    <ol class="stappen">
+        <li>Open <strong>Visual Studio Code</strong>.</li>
+        <li>Druk op <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> om het <em>Command Palette</em> te openen.</li>
+        <li>Typ <code>Git: Clone</code> en druk op <kbd>Enter</kbd>.</li>
+        <li>Kies <em>Clone from GitHub</em> en log in als dat gevraagd wordt.</li>
+        <li>Zoek je repository op naam en selecteer hem.</li>
+        <li>Kies als bestemming: <code>C:\xampp\htdocs\</code>.</li>
+        <li>Klik op <strong>Open</strong> als VS Code vraagt of je de map wil openen.</li>
+    </ol>
+
+    <h3>Methode B — Klonen via de terminal</h3>
+    <ol class="stappen">
+        <li>Ga op GitHub naar je repo en klik op de groene <strong>Code</strong>-knop.</li>
+        <li>Kopieer de HTTPS-URL.</li>
+        <li>Open de terminal in VS Code via <kbd>Ctrl</kbd> + <kbd>`</kbd>.</li>
+        <li>Navigeer naar de XAMPP-map en kloon:</li>
+    </ol>
+    <div class="terminal">
+<span class="prompt">$</span> cd C:/xampp/htdocs
+<span class="prompt">$</span> git clone <span class="out">https://github.com/jouwgebruikersnaam/mijn-php-project.git</span>
+<span class="out">Cloning into 'mijn-php-project'...</span>
+<span class="out">remote: Enumerating objects: 5, done.</span>
+    </div>
+
+    <div class="tip">
+        <span class="tip-icon"></span>
+        <div>Na het klonen is je project bereikbaar op <strong>http://localhost/mijn-php-project/</strong> in de browser (als Apache in XAMPP actief is).</div>
+    </div>
+
+    <h3>Handige VS Code-extensies</h3>
+    <div class="cols">
+        <div class="col-card">
+            <h4>🔵 PHP</h4>
+            <ul style="padding-left:1.2rem;"><li>PHP Intelephense</li><li>PHP Debug</li><li>PHP DocBlocker</li></ul>
+        </div>
+        <div class="col-card">
+            <h4>🟣 Git &amp; GitHub</h4>
+            <ul style="padding-left:1.2rem;"><li>GitLens</li><li>GitHub Pull Requests</li><li>GitHub Copilot</li></ul>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 5 ══ -->
+<section id="stap5">
+    <div class="section-header">
+        <div class="stap-nummer">5</div>
+        <h2>Dagelijks werken met Git in VS Code<small>Wijzigingen bijhouden en opslaan op GitHub</small></h2>
+    </div>
+    <span class="badge groen">Workflow</span>
+    <p>De dagelijkse Git-workflow bestaat uit drie stappen: <strong>Stage → Commit → Push</strong>.</p>
+
+    <!-- SVG 5 — VS Code Source Control panel -->
+    <figure class="mockup">
+      <svg viewBox="0 0 700 355" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VS Code Source Control paneel met gewijzigde bestanden en commit bericht">
+        <rect width="700" height="355" rx="10" fill="#1e1e1e"/>
+        <!-- title bar -->
+        <rect width="700" height="36" rx="10" fill="#3c3c3c"/>
+        <rect y="26" width="700" height="10" fill="#3c3c3c"/>
+        <circle cx="18" cy="18" r="6" fill="#ff5f57"/>
+        <circle cx="34" cy="18" r="6" fill="#febc2e"/>
+        <circle cx="50" cy="18" r="6" fill="#28c840"/>
+        <text x="350" y="23" text-anchor="middle" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">index.php — mijn-php-project — Visual Studio Code</text>
+        <!-- activity bar -->
+        <rect x="0" y="36" width="48" height="295" fill="#333333"/>
+        <rect x="11" y="50" width="26" height="26" rx="3" fill="none" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="59" x2="31" y2="59" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="65" x2="31" y2="65" stroke="#858585" stroke-width="1.5"/>
+        <line x1="17" y1="71" x2="25" y2="71" stroke="#858585" stroke-width="1.5"/>
+        <!-- source control (active, badge) -->
+        <rect x="4" y="114" width="4" height="26" rx="2" fill="#007acc"/>
+        <text x="24" y="134" text-anchor="middle" fill="#cccccc" font-size="18" font-family="Arial,sans-serif">⎇</text>
+        <circle cx="37" cy="112" r="7" fill="#0078d4"/>
+        <text x="37" y="116" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold" font-family="Arial,sans-serif">3</text>
+        <text x="24" y="172" text-anchor="middle" fill="#858585" font-size="16" font-family="Arial,sans-serif">⊞</text>
+        <!-- source control sidebar -->
+        <rect x="48" y="36" width="202" height="295" fill="#252526"/>
+        <text x="60" y="58" fill="#bbbbbb" font-size="10" font-weight="600" letter-spacing="0.8" font-family="'Segoe UI',Arial,sans-serif">SOURCE CONTROL</text>
+        <text x="238" y="58" text-anchor="end" fill="#858585" font-size="13" font-family="Arial,sans-serif">···</text>
+        <line x1="48" y1="65" x2="250" y2="65" stroke="#3d3d3d" stroke-width="1"/>
+        <!-- commit message input -->
+        <rect x="58" y="72" width="182" height="54" rx="4" fill="#3c3c3c" stroke="#555" stroke-width="1"/>
+        <text x="68" y="91" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">Voeg contactformulier</text>
+        <text x="68" y="107" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">toe</text>
+        <!-- commit + sync buttons -->
+        <rect x="58" y="132" width="90" height="24" rx="4" fill="#0e639c"/>
+        <text x="103" y="148" text-anchor="middle" fill="#fff" font-size="11" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">✓ Commit</text>
+        <rect x="154" y="132" width="86" height="24" rx="4" fill="#3c3c3c" stroke="#555" stroke-width="1"/>
+        <text x="197" y="148" text-anchor="middle" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">↑ Sync</text>
+        <!-- CHANGES section header -->
+        <rect x="48" y="164" width="202" height="24" fill="#2d2d2d"/>
+        <text x="60" y="180" fill="#bbbbbb" font-size="10.5" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">▾ CHANGES</text>
+        <rect x="204" y="169" width="18" height="14" rx="7" fill="#454545"/>
+        <text x="213" y="180" text-anchor="middle" fill="#cccccc" font-size="9" font-weight="bold" font-family="Arial,sans-serif">3</text>
+        <!-- file 1 (highlighted) -->
+        <rect x="48" y="188" width="202" height="26" fill="#094771"/>
+        <text x="65" y="205" fill="#e6edf3" font-size="11" font-family="'Cascadia Code','Consolas',monospace">index.php</text>
+        <rect x="222" y="192" width="18" height="15" rx="3" fill="#1a3a5c"/>
+        <text x="231" y="203" text-anchor="middle" fill="#4fc1ff" font-size="10" font-weight="bold" font-family="Arial,sans-serif">M</text>
+        <!-- file 2 -->
+        <text x="65" y="228" fill="#cccccc" font-size="11" font-family="'Cascadia Code','Consolas',monospace">stijl.css</text>
+        <rect x="222" y="215" width="18" height="15" rx="3" fill="#0a2e1a"/>
+        <text x="231" y="226" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold" font-family="Arial,sans-serif">A</text>
+        <!-- file 3 -->
+        <text x="65" y="250" fill="#cccccc" font-size="11" font-family="'Cascadia Code','Consolas',monospace">config.php</text>
+        <rect x="222" y="237" width="18" height="15" rx="3" fill="#1a3a5c"/>
+        <text x="231" y="248" text-anchor="middle" fill="#4fc1ff" font-size="10" font-weight="bold" font-family="Arial,sans-serif">M</text>
+        <!-- editor (diff view) -->
+        <rect x="250" y="36" width="450" height="295" fill="#1e1e1e"/>
+        <!-- tab bar -->
+        <rect x="250" y="36" width="450" height="34" fill="#2d2d2d"/>
+        <rect x="250" y="36" width="120" height="34" fill="#1e1e1e"/>
+        <line x1="250" y1="36" x2="370" y2="36" stroke="#007acc" stroke-width="2"/>
+        <text x="262" y="57" fill="#cccccc" font-size="11" font-family="'Segoe UI',Arial,sans-serif">index.php</text>
+        <text x="358" y="57" text-anchor="end" fill="#888" font-size="13" font-family="Arial,sans-serif">×</text>
+        <!-- diff lines -->
+        <text x="268" y="90" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">1</text>
+        <text x="285" y="90" fill="#d4d4d4" font-size="11" font-family="'Cascadia Code','Consolas',monospace">&lt;?php</text>
+        <text x="268" y="108" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">2</text>
+        <text x="285" y="108" fill="#d4d4d4" font-size="11" font-family="'Cascadia Code','Consolas',monospace">  require_once 'config.php';</text>
+        <!-- removed line (red) -->
+        <rect x="250" y="113" width="450" height="17" fill="#4b1818" opacity="0.7"/>
+        <text x="268" y="125" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">-</text>
+        <text x="285" y="125" fill="#f88" font-size="11" font-family="'Cascadia Code','Consolas',monospace">// TODO: contactformulier toevoegen</text>
+        <!-- added lines (green) -->
+        <rect x="250" y="130" width="450" height="17" fill="#0f3a1a" opacity="0.7"/>
+        <text x="268" y="142" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">+</text>
+        <text x="285" y="142" fill="#7ec87e" font-size="11" font-family="'Cascadia Code','Consolas',monospace">if ($_SERVER['REQUEST_METHOD'] === 'POST') {</text>
+        <rect x="250" y="147" width="450" height="17" fill="#0f3a1a" opacity="0.7"/>
+        <text x="268" y="159" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">+</text>
+        <text x="285" y="159" fill="#7ec87e" font-size="11" font-family="'Cascadia Code','Consolas',monospace">    validateForm($_POST);</text>
+        <rect x="250" y="164" width="450" height="17" fill="#0f3a1a" opacity="0.7"/>
+        <text x="268" y="176" fill="#858585" font-size="10.5" font-family="'Cascadia Code','Consolas',monospace">+</text>
+        <text x="285" y="176" fill="#7ec87e" font-size="11" font-family="'Cascadia Code','Consolas',monospace">}</text>
+        <!-- status bar -->
+        <rect x="0" y="331" width="700" height="24" fill="#007acc"/>
+        <text x="58" y="347" fill="#fff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">⎇ main  ↑1</text>
+        <text x="645" y="347" text-anchor="end" fill="#fff" font-size="11" font-family="'Segoe UI',Arial,sans-serif">UTF-8  PHP</text>
+      </svg>
+      <figcaption>Source Control paneel: typ een commit-bericht, klik "✓ Commit" en daarna "↑ Sync" om naar GitHub te pushen. M = Modified, A = Added</figcaption>
+    </figure>
+
+    <h3>Via het Source Control-paneel (aanbevolen)</h3>
+    <ol class="stappen">
+        <li>Open het <strong>Source Control</strong>-paneel via <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>.</li>
+        <li>Klik op het <strong>+</strong>-icoon naast een bestand om het te stagen, of kies <em>Stage All Changes</em>.</li>
+        <li>Typ een <strong>commit-bericht</strong>, bijv. <code>Voeg contactformulier toe</code>.</li>
+        <li>Klik op de <strong>✓ Commit</strong>-knop.</li>
+        <li>Klik op <strong>↑ Sync Changes</strong> om naar GitHub te pushen.</li>
+    </ol>
+
+    <h3>Via de geïntegreerde terminal</h3>
+    <div class="terminal">
+<span class="prompt">$</span> git status               <span style="color:#6b6b6b"># welke bestanden zijn gewijzigd?</span>
+<span class="prompt">$</span> git add .               <span style="color:#6b6b6b"># stage alle wijzigingen</span>
+<span class="prompt">$</span> git commit -m <span class="out">"Voeg contactformulier toe"</span>
+<span class="prompt">$</span> git push origin main    <span style="color:#6b6b6b"># upload naar GitHub</span>
+<span class="prompt">$</span> git pull origin main    <span style="color:#6b6b6b"># haal wijzigingen op</span>
+    </div>
+
+    <h3>Goede commit-berichten</h3>
+    <div class="cols">
+        <div class="col-card" style="border-color:#c3e6cb;background:#f0fff4;">
+            <h4 style="color:#27ae60;">✅ Goed</h4>
+            <ul style="padding-left:1.2rem;font-size:0.88rem;">
+                <li><code>Voeg loginformulier toe</code></li>
+                <li><code>Fix: validatie bij leeg e-mail</code></li>
+                <li><code>Pas stijl aan voor mobiel</code></li>
+            </ul>
+        </div>
+        <div class="col-card" style="border-color:#f5c6cb;background:#fff5f5;">
+            <h4 style="color:#c0392b;">❌ Slecht</h4>
+            <ul style="padding-left:1.2rem;font-size:0.88rem;">
+                <li><code>update</code></li>
+                <li><code>asdfgh</code></li>
+                <li><code>werk werk werk</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="letop">
+        <span class="tip-icon"></span>
+        <div>Commit <strong>regelmatig en klein</strong>: liever tien kleine commits dan één grote. Zo kun je makkelijk teruggaan naar een werkende versie.</div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ STAP 6 ══ -->
+<section id="stap6">
+    <div class="section-header">
+        <div class="stap-nummer">6</div>
+        <h2>Tips, sneltoetsen &amp; veelgemaakte fouten<small>Handig naslagmateriaal</small></h2>
+    </div>
+    <span class="badge grijs">Referentie</span>
+
+    <!-- SVG 6 — Git workflow diagram -->
+    <figure class="mockup" style="box-shadow:0 3px 12px rgba(0,0,0,0.15);">
+      <svg viewBox="0 0 700 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Git workflow diagram: bewerken, stagen, committen en pushen">
+        <defs>
+          <marker id="s6ya" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#e5c07b"/>
+          </marker>
+          <marker id="s6pa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#c586c0"/>
+          </marker>
+          <marker id="s6ga" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#3fb950"/>
+          </marker>
+          <marker id="s6ba" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#58a6ff"/>
+          </marker>
+        </defs>
+        <rect width="700" height="175" rx="10" fill="#1a1a2e"/>
+        <text x="350" y="26" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="600" letter-spacing="1.2" font-family="'Segoe UI',Arial,sans-serif">DE GIT WORKFLOW</text>
+        <!-- Box 1: Werkmap -->
+        <rect x="22" y="40" width="138" height="68" rx="8" fill="#1a3a5c" stroke="#4fc1ff" stroke-width="1.5"/>
+        <text x="91" y="66" text-anchor="middle" font-size="20" font-family="Arial,sans-serif">📝</text>
+        <text x="91" y="84" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Werkmap</text>
+        <text x="91" y="99" text-anchor="middle" fill="#7d8590" font-size="10" font-family="'Segoe UI',Arial,sans-serif">bestanden bewerken</text>
+        <!-- Arrow 1 -->
+        <line x1="162" y1="74" x2="188" y2="74" stroke="#e5c07b" stroke-width="2" marker-end="url(#s6ya)"/>
+        <text x="175" y="66" text-anchor="middle" fill="#e5c07b" font-size="10" font-family="'Cascadia Code','Consolas',monospace">git add</text>
+        <!-- Box 2: Staging -->
+        <rect x="190" y="40" width="138" height="68" rx="8" fill="#3a2a0a" stroke="#e5c07b" stroke-width="1.5"/>
+        <text x="259" y="66" text-anchor="middle" font-size="20" font-family="Arial,sans-serif">📋</text>
+        <text x="259" y="84" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Staging Area</text>
+        <text x="259" y="99" text-anchor="middle" fill="#7d8590" font-size="10" font-family="'Segoe UI',Arial,sans-serif">klaargezette wijzigingen</text>
+        <!-- Arrow 2 -->
+        <line x1="330" y1="74" x2="356" y2="74" stroke="#c586c0" stroke-width="2" marker-end="url(#s6pa)"/>
+        <text x="343" y="66" text-anchor="middle" fill="#c586c0" font-size="10" font-family="'Cascadia Code','Consolas',monospace">git commit</text>
+        <!-- Box 3: Lokale repo -->
+        <rect x="358" y="40" width="138" height="68" rx="8" fill="#2a1a3a" stroke="#c586c0" stroke-width="1.5"/>
+        <text x="427" y="66" text-anchor="middle" font-size="20" font-family="Arial,sans-serif">💾</text>
+        <text x="427" y="84" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Lokale repo</text>
+        <text x="427" y="99" text-anchor="middle" fill="#7d8590" font-size="10" font-family="'Segoe UI',Arial,sans-serif">commit history</text>
+        <!-- Arrow 3 -->
+        <line x1="498" y1="74" x2="524" y2="74" stroke="#3fb950" stroke-width="2" marker-end="url(#s6ga)"/>
+        <text x="511" y="66" text-anchor="middle" fill="#3fb950" font-size="10" font-family="'Cascadia Code','Consolas',monospace">git push</text>
+        <!-- Box 4: GitHub -->
+        <rect x="526" y="40" width="152" height="68" rx="8" fill="#0a2a1a" stroke="#3fb950" stroke-width="1.5"/>
+        <text x="602" y="66" text-anchor="middle" font-size="20" font-family="Arial,sans-serif">☁️</text>
+        <text x="602" y="84" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">GitHub</text>
+        <text x="602" y="99" text-anchor="middle" fill="#7d8590" font-size="10" font-family="'Segoe UI',Arial,sans-serif">online repository</text>
+        <!-- git pull arrow (curved back) -->
+        <path d="M 678,110 C 678,148 22,148 22,110" fill="none" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#s6ba)"/>
+        <text x="350" y="162" text-anchor="middle" fill="#58a6ff" font-size="10" font-family="'Cascadia Code','Consolas',monospace">git pull</text>
+      </svg>
+      <figcaption>Volledige Git-workflow: lokaal bewerken → stagen → committen → pushen naar GitHub. Met git pull haal je wijzigingen van anderen op.</figcaption>
+    </figure>
+
+    <h3>Sneltoetsen Git in VS Code</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:0.92rem;">
+        <thead>
+            <tr style="background:#f0f4f8;">
+                <th style="text-align:left;padding:0.6rem 0.8rem;border-bottom:2px solid #dde;">Actie</th>
+                <th style="text-align:left;padding:0.6rem 0.8rem;border-bottom:2px solid #dde;">Sneltoets</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:0.55rem 0.8rem;">Source Control openen</td><td style="padding:0.55rem 0.8rem;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd></td></tr>
+            <tr style="border-bottom:1px solid #f0f0f0;background:#fafbfc;"><td style="padding:0.55rem 0.8rem;">Terminal openen</td><td style="padding:0.55rem 0.8rem;"><kbd>Ctrl</kbd> + <kbd>`</kbd></td></tr>
+            <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:0.55rem 0.8rem;">Command Palette</td><td style="padding:0.55rem 0.8rem;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td></tr>
+            <tr style="border-bottom:1px solid #f0f0f0;background:#fafbfc;"><td style="padding:0.55rem 0.8rem;">Wijzigingen bekijken (diff)</td><td style="padding:0.55rem 0.8rem;"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> → bestand aanklikken</td></tr>
+            <tr style="background:#fafbfc;"><td style="padding:0.55rem 0.8rem;">Bestand opslaan</td><td style="padding:0.55rem 0.8rem;"><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
+        </tbody>
+    </table>
+
+    <h3>Veelgemaakte fouten &amp; oplossingen</h3>
+    <div class="letop" style="margin-top:0.8rem;">
+        <span class="tip-icon"></span>
+        <div><strong>Fout:</strong> <code>error: failed to push some refs</code><br>
+        <strong>Oplossing:</strong> Er staan wijzigingen op GitHub die jij nog niet hebt. Doe eerst <code>git pull origin main</code> en push daarna opnieuw.</div>
+    </div>
+    <div class="letop">
+        <span class="tip-icon"></span>
+        <div><strong>Fout:</strong> <code>Please tell me who you are</code><br>
+        <strong>Oplossing:</strong> Stel je naam en e-mail in via <code>git config --global user.name</code> en <code>git config --global user.email</code>.</div>
+    </div>
+    <div class="letop">
+        <span class="tip-icon"></span>
+        <div><strong>Per ongeluk een bestand gecommit dat niet mocht?</strong><br>
+        Voeg het toe aan <code>.gitignore</code> en verwijder het uit tracking met: <code>git rm --cached bestandsnaam.php</code> → daarna opnieuw committen.</div>
+    </div>
+
+    <h3>Aanbevolen workflow als samenvatting</h3>
+    <ul class="checklist">
+        <li>Start je werkdag met <code>git pull</code> om de laatste versie te hebben.</li>
+        <li>Werk aan één onderdeel tegelijk.</li>
+        <li>Sla op (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en commit regelmatig met een duidelijk bericht.</li>
+        <li>Push aan het einde van je werkdag naar GitHub.</li>
+        <li>Controleer op github.com of je bestanden goed zijn bijgewerkt.</li>
+        <li>Voeg geen wachtwoorden of <code>.env</code>-bestanden toe aan je repo.</li>
+    </ul>
+
+    <h3>Nuttige links</h3>
+    <div class="cols">
+        <div class="col-card">
+            <h4>📚 Documentatie</h4>
+            <ul style="padding-left:1.2rem;font-size:0.9rem;"><li>docs.github.com</li><li>git-scm.com/doc</li><li>code.visualstudio.com/docs</li></ul>
+        </div>
+        <div class="col-card">
+            <h4>🎓 Leren</h4>
+            <ul style="padding-left:1.2rem;font-size:0.9rem;"><li>learngitbranching.js.org</li><li>github.com/skills</li><li>education.github.com</li></ul>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    KW1C &nbsp;·&nbsp; PHP &amp; Webontwikkeling &nbsp;·&nbsp; Handout: GitHub voor PHP-projecten
+</footer>
+
+</body>
+</html>
