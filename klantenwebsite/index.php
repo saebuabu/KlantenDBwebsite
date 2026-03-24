@@ -1,3 +1,3 @@
 <?php 
-    echo "Hier komt de klantenoverzichtspagina";
+    echo "Hier komt kdjkldsklklsdkl de klantenoverzichtspagina";
     ?>
